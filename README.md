@@ -192,7 +192,10 @@ MeuSaldo/
 └── static/        # Interface web (HTML, CSS e JavaScript)
 ```
 
+## Publicação
+
+O projeto está publicado na Vercel e usa PostgreSQL hospedado no Supabase.
+
 ## Próximas etapas
 
-- Publicação na Vercel
-- Backups do banco de dados
+- Definir e configurar backups do banco de dados
