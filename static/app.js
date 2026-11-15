@@ -42,6 +42,7 @@ async function carregarGastos() {
       });
       if (apagar.ok) {
         await carregarGastos()
+        await totalMensal()
       }
     })
 
@@ -65,6 +66,7 @@ async function carregarGastos() {
 
       if (att.ok) {
         await carregarGastos()
+        await totalMensal()
       }
 
       console.log(att.status);
@@ -117,6 +119,7 @@ formulario.addEventListener("submit", async function (cadastro) {
   });
   if (resposta.ok) {
     await carregarGastos();
+    await totalMensal();
 
     formulario.reset();
 
