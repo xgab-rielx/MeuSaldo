@@ -34,6 +34,11 @@ async function carregarGastos() {
     const item = document.createElement("li");
     const botao = document.createElement("button");
     const edit = document.createElement("button");
+    const detalhes = document.createElement("div");
+    const acoes = document.createElement("div");
+
+    detalhes.className = "spending-details";
+    acoes.className = "spending-actions";
 
     botao.textContent = "Excluir"
     botao.addEventListener("click", async function deletar() {
@@ -72,10 +77,12 @@ async function carregarGastos() {
       console.log(att.status);
     })
 
-    item.textContent = `Descrição: ${gasto.description}\nCategoria: ${gasto.category}\nGasto: ${gasto.value}\nData: ${gasto.date}`;
+    detalhes.textContent = `Descrição: ${gasto.description}\nCategoria: ${gasto.category}\nGasto: ${gasto.value}\nData: ${gasto.date}`;
 
-    item.appendChild(edit);
-    item.appendChild(botao);
+    acoes.appendChild(edit);
+    acoes.appendChild(botao);
+    item.appendChild(detalhes);
+    item.appendChild(acoes);
     lista.appendChild(item);
   }
 }
