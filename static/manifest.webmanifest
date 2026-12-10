@@ -1,0 +1,11 @@
+{
+    "name": "MeuSaldo",
+    "short_name": "MeuSaldo",
+    "description": "Controlador de gastos",
+    "start_url": "/app/",
+    "display": "standalone",
+    "icons": [
+    { "src": "/app/icons/maskable_icon_x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/maskable_icon_x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ]
+}
