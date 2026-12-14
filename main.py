@@ -1,10 +1,13 @@
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from models import SpendingCreate, SpendingGet, SpendingUpdate, LoginRequest
 from security import verify_password
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.staticfiles import StaticFiles
 import os
 from starlette.middleware.sessions import SessionMiddleware
-from dotenv import load_dotenv
 
 from database import (
     create_spending,
@@ -16,18 +19,25 @@ from database import (
     get_user_by_username
 )
 
-from decimal import Decimal
-from datetime import datetime, date
+from datetime import date
 
 app = FastAPI()
-
-load_dotenv()
 
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ["SESSION_SECRET"],
     https_only=os.environ["SESSION_COOKIE_SECURE"].lower() == "true",
+    same_site="lax",
+    max_age=60 * 60 * 24 * 7,
 )
+
+def get_current_user_id(request: Request) -> int:
+    user_id = request.session.get("user_id")
+
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Necessário Login.")
+
+    return user_id
 
 app.mount("/app", StaticFiles(directory="static", html=True), name="static")
 
@@ -63,12 +73,7 @@ def logout(request: Request):
 
 
 @app.post("/spendings", response_model=SpendingGet, status_code=201)
-def create_spending_route(spending: SpendingCreate, request: Request):
-
-    user_id = request.session.get("user_id")
-
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.")
+def create_spending_route(spending: SpendingCreate, user_id: int = Depends(get_current_user_id)):
 
     spending_id = create_spending(
         user_id,
@@ -89,16 +94,11 @@ def create_spending_route(spending: SpendingCreate, request: Request):
 
 @app.get("/spendings", response_model=list[SpendingGet])
 def get_spendings_route(
-    request: Request,
     start_date: date | None = None,
     end_date: date | None = None,
     category: str | None = None,
+    user_id: int = Depends(get_current_user_id)
 ):
-
-    user_id = request.session.get("user_id")
-
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.")
     
     rows = get_spendings(
         user_id=user_id,
@@ -112,7 +112,7 @@ def get_spendings_route(
             "spending_id": row["spending_id"],
             "description": row["description"],
             "category": row["category"],
-            "value": (Decimal(row["value"])),
+            "value": row["value"],
             "date": row["date"],
         }
         for row in rows
@@ -122,12 +122,7 @@ def get_spendings_route(
 
 
 @app.get("/spendings/monthly_total")
-def month_spendings_route(year: int, month: int, request: Request):
-
-    user_id = request.session.get("user_id")
-
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.") 
+def month_spendings_route(year: int, month: int, user_id: int = Depends(get_current_user_id)): 
 
     if month < 1 or month > 12:
         raise HTTPException(status_code=422, detail="Mês inválido")
@@ -142,12 +137,7 @@ def month_spendings_route(year: int, month: int, request: Request):
 
 
 @app.get("/spendings/{spending_id}", response_model=SpendingGet)
-def get_spending_by_id_route(spending_id: int, request: Request):
-
-    user_id = request.session.get("user_id")
-
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.")
+def get_spending_by_id_route(spending_id: int, user_id: int = Depends(get_current_user_id)):
 
     row = get_spending_by_id(spending_id, user_id)
     if row:
@@ -155,7 +145,7 @@ def get_spending_by_id_route(spending_id: int, request: Request):
             "spending_id": row["spending_id"],
             "description": row["description"],
             "category": row["category"],
-            "value": (Decimal(row["value"])),
+            "value": row["value"],
             "date": row["date"],
         }
 
@@ -167,13 +157,8 @@ def get_spending_by_id_route(spending_id: int, request: Request):
 def update_spending_route(
     spending_id: int,
     spending_update: SpendingUpdate,
-    request: Request
+    user_id: int = Depends(get_current_user_id),
 ):
-
-    user_id = request.session.get("user_id")
-    
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.")
 
     spending = get_spending_by_id(spending_id, user_id)
 
@@ -201,17 +186,12 @@ def update_spending_route(
 
 
 @app.delete("/spendings/{spending_id}", status_code=204)
-def delete_spending_route(spending_id: int, request: Request):
+def delete_spending_route(spending_id: int, user_id: int = Depends(get_current_user_id)):
 
-    user_id = request.session.get("user_id")
-        
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Necessário Login.")
-    
     rows_effected = delete_spending(spending_id, user_id)
 
     if rows_effected == 0:
-        raise HTTPException(status_code=404, detail="Gasto não encontrado")  
+        raise HTTPException(status_code=404, detail="Gasto não encontrado")
 
 
 @app.get("/session")
