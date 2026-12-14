@@ -75,7 +75,7 @@ def create_spending_route(spending: SpendingCreate, request: Request):
         spending.description,
         spending.category,
         str(spending.value),
-        spending.date.isoformat(),
+        spending.date,
     )
 
     return SpendingGet(
@@ -83,7 +83,7 @@ def create_spending_route(spending: SpendingCreate, request: Request):
         description=spending.description,
         category=spending.category,
         value=str(spending.value),
-        date=spending.date.isoformat(),
+        date=spending.date,
     )
 
 
@@ -113,7 +113,7 @@ def get_spendings_route(
             "description": row["description"],
             "category": row["category"],
             "value": (Decimal(row["value"])),
-            "date": datetime.fromisoformat(row["date"]),
+            "date": row["date"],
         }
         for row in rows
     ]
@@ -132,12 +132,7 @@ def month_spendings_route(year: int, month: int, request: Request):
     if month < 1 or month > 12:
         raise HTTPException(status_code=422, detail="Mês inválido")
     
-    rows = get_month_spendings(year, month, user_id)
-
-    amounts = Decimal("0.00")
-
-    for row in rows:
-        amounts += Decimal(row["value"])
+    amounts = get_month_spendings(year, month, user_id)
 
     return {
         "year": year,
@@ -161,7 +156,7 @@ def get_spending_by_id_route(spending_id: int, request: Request):
             "description": row["description"],
             "category": row["category"],
             "value": (Decimal(row["value"])),
-            "date": datetime.fromisoformat(row["date"]),
+            "date": row["date"],
         }
 
     else:
@@ -185,13 +180,15 @@ def update_spending_route(
     if spending is None:
         raise HTTPException(status_code=404, detail="Gasto não encontrado")
 
+    new_date = spending_update.date or spending["date"]
+
     update_spending(
         spending_id=spending_id,
         user_id=user_id,
         description=spending_update.description,
         category=spending_update.category,
         value=str(spending_update.value),
-        date=spending["date"],
+        date=new_date,
     )
 
     return {
@@ -199,7 +196,7 @@ def update_spending_route(
         "description": spending_update.description,
         "category": spending_update.category,
         "value": spending_update.value,
-        "date": datetime.fromisoformat(spending["date"]),
+        "date": new_date,
     }
 
 

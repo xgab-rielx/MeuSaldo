@@ -13,6 +13,7 @@ class SpendingUpdate(BaseModel):
     description: str
     category: str
     value: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    date: datetime | None = None
 
 class SpendingGet(BaseModel):
     spending_id: int
