@@ -77,7 +77,12 @@ async function carregarGastos() {
       console.log(att.status);
     })
 
-    detalhes.textContent = `Descrição: ${gasto.description}\nCategoria: ${gasto.category}\nGasto: ${gasto.value}\nData: ${gasto.date}`;
+    const dataFormatada = new Date(gasto.date).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+
+    detalhes.textContent = `Descrição: ${gasto.description}\nCategoria: ${gasto.category}\nGasto: ${gasto.value}\nData: ${dataFormatada}`;
 
     acoes.appendChild(edit);
     acoes.appendChild(botao);
