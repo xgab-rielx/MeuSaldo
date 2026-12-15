@@ -94,12 +94,40 @@ async function carregarGastos() {
       console.log(att.status);
     })
 
+    const titulo = document.createElement("h3");
+    const valor = document.createElement("strong");
+    const cabecalho = document.createElement("div");
+    const metadados = document.createElement("div");
+    const categoriaGasto = document.createElement("span");
+    const dataGasto = document.createElement("span");
+
+    cabecalho.className = "spending-heading";
+    metadados.className = "spending-meta";
+    titulo.className = "spending-title";
+    valor.className = "spending-amount";
+    categoriaGasto.className = "spending-category";
+    dataGasto.className = "spending-date";
+
+    titulo.textContent = gasto.description || "Gasto sem descrição";
+    valor.textContent = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    }).format(Number(gasto.value));
+    categoriaGasto.textContent = gasto.category;
+
     const dataFormatada = new Date(gasto.date).toLocaleString("pt-BR", {
       dateStyle: "short",
       timeStyle: "short"
     });
 
-    detalhes.textContent = `Descrição: ${gasto.description}\nCategoria: ${gasto.category}\nGasto: ${gasto.value}\nData: ${dataFormatada}`;
+    dataGasto.textContent = dataFormatada;
+
+    cabecalho.appendChild(titulo);
+    cabecalho.appendChild(valor);
+    metadados.appendChild(categoriaGasto);
+    metadados.appendChild(dataGasto);
+    detalhes.appendChild(cabecalho);
+    detalhes.appendChild(metadados);
 
     acoes.appendChild(edit);
     acoes.appendChild(botao);

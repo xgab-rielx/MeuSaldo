@@ -3,67 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d18">
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="/app/manifest.webmanifest">
     <script src="app.js" defer></script>
     <title>MeuSaldo</title>
 </head>
 <body>
-    <h1>MeuSaldo</h1>
+    <div class="app-shell">
+        <header class="site-header">
+            <a class="brand" href="/app/" aria-label="MeuSaldo, início">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>MeuSaldo</span>
+            </a>
+            <span class="brand-caption">Finanças pessoais</span>
+        </header>
 
+        <form id="login-form" class="panel login-panel">
+            <div class="section-heading">
+                <p class="eyebrow">SUA VIDA FINANCEIRA</p>
+                <h1>Bem-vindo de volta</h1>
+                <p class="supporting-text">Entre na sua conta para acompanhar seus gastos.</p>
+            </div>
 
-    <form id="login-form">
-        <label for="username">Nome de Usuário</label>
-        <input id="username" name="username" type="text" required>
+            <label for="username">Nome de usuário</label>
+            <input id="username" name="username" type="text" autocomplete="username" required>
 
-        <label for="password">Senha</label>
-        <input id="password" name="password" type="password" required>
+            <label for="password">Senha</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-        <button type="submit">Entrar</button>
+            <button class="primary-button" type="submit">Entrar</button>
+            <p id="login-message" class="feedback" role="status" aria-live="polite"></p>
+        </form>
 
-        <p id="login-message" role="status" aria-live="polite"></p>
-    </form>
+        <main id="spending-app" class="dashboard" hidden>
+            <header class="dashboard-header">
+                <div>
+                    <p class="eyebrow">PAINEL DE CONTROLE</p>
+                    <h1>Seus gastos</h1>
+                    <p class="supporting-text">Acompanhe suas despesas em um só lugar.</p>
+                </div>
+                <button id="logout-button" class="quiet-button" type="button">Sair</button>
+            </header>
 
-<main id="spending-app" hidden>
-    
-    <button id="logout-button" type="button">Sair</button>
+            <div class="dashboard-grid">
+                <div class="entry-column">
+                    <form id="spending-form" class="panel spending-form">
+                        <div class="section-heading">
+                            <p class="eyebrow">NOVO LANÇAMENTO</p>
+                            <h2>Adicionar gasto</h2>
+                        </div>
 
-    <form id="spending-form">
-        <label for="description">Descrição</label>
-        <input id="description" name="description" type="text" required>
+                        <label for="description">Descrição</label>
+                        <input id="description" name="description" type="text" required>
 
-        <label for="category">Categoria</label>
-        <input id="category" name="category" type="text" required>
+                        <label for="category">Categoria</label>
+                        <input id="category" name="category" type="text" required>
 
-        <label for="value">Valor</label>
-        <input id="value" name="value" type="number" step="0.01" min="0" required>
+                        <label for="value">Valor</label>
+                        <input id="value" name="value" type="number" step="0.01" min="0" required>
 
-        <label for="date">Data</label>
-        <input id="date" name="date" type="datetime-local" required>
-        
-        <button type="submit">Cadastrar</button>
+                        <label for="date">Data e hora</label>
+                        <input id="date" name="date" type="datetime-local" required>
 
-    </form>
+                        <button class="primary-button" type="submit">Cadastrar gasto</button>
+                    </form>
+                    <p id="form-message" class="feedback" role="status" aria-live="polite"></p>
+                </div>
 
-    <p id="form-message" role="status" aria-live="polite"></p>
+                <section class="panel spending-panel">
+                    <div class="section-heading">
+                        <p class="eyebrow">VISÃO GERAL</p>
+                        <h2>Histórico de gastos</h2>
+                    </div>
 
-    <section>
-        <h2>Gastos</h2>
+                    <p id="monthly-total" class="monthly-total">Total mensal</p>
 
-        <label for="filtro-category">Filtrar por categoria</label>
-        <input id="filtro-category" type="text">
-        <br><br>
-        <label for="start-date">De</label>
-        <input id="start-date" type="date">
+                    <div class="filters">
+                        <div class="filter-field">
+                            <label for="filtro-category">Categoria</label>
+                            <input id="filtro-category" type="text" placeholder="Todas as categorias">
+                        </div>
+                        <div class="filter-field">
+                            <label for="start-date">De</label>
+                            <input id="start-date" type="date">
+                        </div>
+                        <div class="filter-field">
+                            <label for="end-date">Até</label>
+                            <input id="end-date" type="date">
+                        </div>
+                    </div>
 
-        <label for="end-date">Até</label>
-        <input id="end-date" type="date">
-
-        <p id="monthly-total">Total mensal</p>
-
-        <ul id="spendings-list"></ul>
-
-    </section>
-</main>
+                    <ul id="spendings-list" aria-label="Lista de gastos"></ul>
+                </section>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
