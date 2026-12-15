@@ -1,3 +1,19 @@
+function mostrarLogin() {
+  document.querySelector("#spending-app").hidden = true;
+  login.hidden = false;
+  showLoginMessage("Sessão expirada. Faça login novamente.");
+}
+
+async function apiFetch(url, options) {
+  const resposta = await fetch(url, options);
+
+  if (resposta.status === 401) {
+    mostrarLogin();
+  }
+
+  return resposta;
+}
+
 function showMessage(message) {
   const feedback = document.querySelector("#form-message");
   feedback.textContent = message;
@@ -23,7 +39,8 @@ async function carregarGastos() {
   const query = params.toString();
   url = query ? `/spendings?${query}` : "/spendings";
 
-  const resposta = await fetch(url);
+  const resposta = await apiFetch(url);
+  if (!resposta.ok) return;
   const gastos = await resposta.json();
 
   const lista = document.querySelector("#spendings-list");
@@ -42,7 +59,7 @@ async function carregarGastos() {
 
     botao.textContent = "Excluir"
     botao.addEventListener("click", async function deletar() {
-      const apagar = await fetch(`/spendings/${gasto.spending_id}`, {
+      const apagar = await apiFetch(`/spendings/${gasto.spending_id}`, {
         method: "DELETE",
       });
       if (apagar.ok) {
@@ -63,7 +80,7 @@ async function carregarGastos() {
         "value": valor
       };
 
-      const att = await fetch(`/spendings/${gasto.spending_id}`, {
+      const att = await apiFetch(`/spendings/${gasto.spending_id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(edicao)
@@ -124,7 +141,7 @@ formulario.addEventListener("submit", async function (cadastro) {
     "date": data
   };
 
-  const resposta = await fetch("/spendings", {
+  const resposta = await apiFetch("/spendings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(gasto)
@@ -153,8 +170,8 @@ async function totalMensal() {
   const ano = d.getFullYear();
   const mes = d.getMonth() + 1;
 
-  const resposta = await fetch(`/spendings/monthly_total?year=${ano}&month=${mes}`);
-
+  const resposta = await apiFetch(`/spendings/monthly_total?year=${ano}&month=${mes}`);
+  if (!resposta.ok) return;
   const gasto_mes = await resposta.json();
 
   const total = document.querySelector("#monthly-total")
@@ -194,6 +211,9 @@ login.addEventListener("submit", async function (cadastro) {
 
     await totalMensal()
 
+  } else if (resposta.status === 429) {
+    const erro = await resposta.json();
+    showLoginMessage(erro.detail);
   } else {
     showLoginMessage(
       "Login inválido."
@@ -210,6 +230,7 @@ logout.addEventListener("click", async function sair() {
     if (resposta.ok) {
       document.querySelector("#spending-app").hidden = true;
       login.hidden = false;
+      showLoginMessage("");
     }
 });
 

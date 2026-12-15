@@ -100,6 +100,7 @@ def create_user(username, password_hash):
         )
         return cursor.fetchone()["user_id"]
 
+
 def get_user_by_username(username):
     with get_connection() as conn:
         cursor = conn.execute(
@@ -107,3 +108,32 @@ def get_user_by_username(username):
             (username,),
         )
         return cursor.fetchone()
+
+
+def count_failed_logins(username: str, minutes: int):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "SELECT COUNT(*) AS total FROM login_attempts "
+            "WHERE username = %s AND attempted_at >= NOW() - make_interval(mins => %s)",
+            (username, minutes),
+        )
+        return cursor.fetchone()["total"]
+
+
+def register_failed_login(username: str):
+    with get_connection() as conn:
+        conn.execute(
+            "DELETE FROM login_attempts WHERE attempted_at < NOW() - interval '1 day'"
+        )
+        conn.execute(
+            "INSERT INTO login_attempts (username) VALUES (%s)",
+            (username,),
+        )
+
+
+def clear_failed_login(username: str):
+    with get_connection() as conn:
+        conn.execute(
+            "DELETE FROM login_attempts WHERE username = %s",
+            (username,),
+        )
